@@ -2,10 +2,12 @@
   <h1>REWE Discounts (for Home Assistant) 🛒</h1>
   <p><strong>A secure, robust Home Assistant integration that fetches weekly offers, discounts, and REWE Bonus details for your local REWE market directly from the official REWE Mobile API.</strong></p>
 
-  [![Home Assistant Marketplace](https://img.shields.io/badge/Home_Assistant-Marketplace-41BDF5.svg?style=for-the-badge&logo=homeassistant&logoColor=white)](https://www.home-assistant.io)
+<!-- ha-marketplace:exclude-start -->
+  [![Home Assistant Marketplace (fka HACS)](https://img.shields.io/badge/Home_Assistant-Marketplace-41BDF5.svg?style=for-the-badge&logo=homeassistant&logoColor=white)](https://www.home-assistant.io)
   [![Downloads (Current release)](https://img.shields.io/github/downloads/FaserF/ha-rewe/latest/rewe.zip?label=Downloads%20(Current%20release)&style=for-the-badge)](https://github.com/FaserF/ha-rewe/releases)
   [![GitHub Release](https://img.shields.io/github/v/release/FaserF/ha-rewe?style=for-the-badge)](https://github.com/FaserF/ha-rewe/releases)
   [![License](https://img.shields.io/github/license/FaserF/ha-rewe?style=for-the-badge)](LICENSE)
+<!-- ha-marketplace:exclude-end -->
 </div>
 
 ---
@@ -109,9 +111,10 @@ It groups all sensors under a single market device and implements advanced lock-
 | **Home Assistant Connect ZBT-1 (Zigbee / Thread)** | Local Zigbee2MQTT, ZHA & Matter-over-Thread wireless mesh | [Official Device Page →](https://fabiseitz.de/go/ha-zigbee) |
 
 
+<!-- ha-marketplace:exclude-start -->
 ## 📦 Installation
 
-### Home Assistant Marketplace (Recommended)
+### Home Assistant Marketplace (fka HACS) (Recommended)
 
 This integration is available via the official Home Assistant **Marketplace** (HA 2026.11+) or as a custom repository.
 
@@ -128,6 +131,7 @@ This integration is available via the official Home Assistant **Marketplace** (H
 1. Download the latest release zip file.
 2. Extract the `custom_components/rewe` folder into your Home Assistant's `custom_components` directory.
 3. Restart Home Assistant.
+<!-- ha-marketplace:exclude-end -->
 
 ## ⚙️ Configuration
 

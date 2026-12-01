@@ -1,6 +1,9 @@
 {
   "domain": "rewe",
   "name": "REWE Discounts",
+  "categories": [
+    "productivity_information.shopping_groceries"
+  ],
   "codeowners": [
     "@FaserF"
   ],
@@ -8,10 +11,10 @@
   "documentation": "https://github.com/FaserF/ha-rewe",
   "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/FaserF/ha-rewe/issues",
+  "quality_scale": "platinum",
   "requirements": [
     "curl_cffi>=0.15.0",
     "qrcode>=7.4.2"
   ],
-  "version": "2026.8.3-dev0",
-  "quality_scale": "platinum"
+  "version": "2026.8.3-dev0"
 }
