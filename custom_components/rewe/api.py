@@ -24,7 +24,12 @@ class ReweAPIClient:
         self.key_path = key_path
         self.cookies: dict[str, str] = cookies or {}
 
-    def _request(self, url: str, params: dict[str, Any] | None = None) -> Any:
+    def _request(
+        self,
+        url: str,
+        params: dict[str, Any] | None = None,
+        suppress_error_log: bool = False,
+    ) -> Any:
         """Perform a secure GET request using curl_cffi with mTLS."""
         # User-Agent matching the official REWE Mobile Client
         headers = {
@@ -80,7 +85,10 @@ class ReweAPIClient:
             response.raise_for_status()
             return response.json()
         except Exception as exc:
-            _LOGGER.error("REWE API request failed for %s: %s", log_endpoint, exc)
+            if suppress_error_log:
+                _LOGGER.debug("REWE API request failed for %s: %s", log_endpoint, exc)
+            else:
+                _LOGGER.error("REWE API request failed for %s: %s", log_endpoint, exc)
             raise RuntimeError(f"REWE API request failed: {exc}") from exc
 
     def market_search(self, query: str) -> list[dict[str, Any]]:
@@ -185,7 +193,7 @@ class ReweAPIClient:
         _LOGGER.debug("Fetching recipe hub")
         url = "https://mobile-clients-api.rewe.de/api/v3/recipe-hub"
         try:
-            data = self._request(url)
+            data = self._request(url, suppress_error_log=True)
         except Exception as exc:
             _LOGGER.debug("Recipe hub request not available or not authorized: %s", exc)
             return {}
