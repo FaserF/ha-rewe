@@ -196,7 +196,7 @@ async def async_setup_entry(
 
     try:
         await coordinator.async_config_entry_first_refresh()
-    except UpdateFailed as err:
+    except (ConfigEntryNotReady, UpdateFailed) as err:
         if not coordinator.data:
             raise ConfigEntryNotReady(
                 f"Cannot connect to REWE API for market {coordinator.market_id}: {err}"

@@ -345,12 +345,6 @@ class ReweDataUpdateCoordinator(DataUpdateCoordinator):
             data["cookies"] = new_cookies
             await self.store.async_save(data)
 
-            if new_cookies != self.config_entry.data.get("cookies"):
-                self.hass.config_entries.async_update_entry(
-                    self.config_entry,
-                    data={**self.config_entry.data, "cookies": new_cookies},
-                )
-
             # Clear any active repair issue
             if self._issue_created:
                 _LOGGER.debug(
@@ -415,15 +409,6 @@ class ReweDataUpdateCoordinator(DataUpdateCoordinator):
                     backoff_minutes,
                     err,
                 )
-
-            # If we have valid cached data for the current week, fall back to it so entities stay available
-            if self.is_data_valid and self.data:
-                _LOGGER.warning(
-                    "REWE market %s: fetch failed, but cached data for the current week is valid – continuing with cached data. Error: %s",
-                    self.market_id,
-                    err,
-                )
-                return self.data
 
             raise UpdateFailed(
                 f"Error fetching REWE offers for market {self.market_id}: {err}"
