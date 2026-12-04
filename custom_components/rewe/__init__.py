@@ -10,11 +10,9 @@ from typing import Any
 
 from homeassistant import config_entries, core
 from homeassistant.const import EVENT_HOMEASSISTANT_STARTED
-from homeassistant.exceptions import ConfigEntryNotReady
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
-from homeassistant.helpers.update_coordinator import UpdateFailed
 
 from .const import (
     CERT_RELATIVE_PATH,
@@ -194,22 +192,15 @@ async def async_setup_entry(
 
     hass.data[DOMAIN][entry.entry_id] = coordinator
 
-    try:
-        await coordinator.async_config_entry_first_refresh()
-    except UpdateFailed as err:
-        if not coordinator.data:
-            raise ConfigEntryNotReady(
-                f"Cannot connect to REWE API for market {coordinator.market_id}: {err}"
-            ) from err
-        _LOGGER.warning(
-            "Initial REWE update failed for market %s, using cached data. Error: %s",
-            coordinator.market_id,
-            err,
-        )
-
     entry.async_on_unload(entry.add_update_listener(_async_update_options))
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+
+    entry.async_create_background_task(
+        hass,
+        coordinator.async_refresh(),
+        f"{DOMAIN}_first_refresh_{entry.entry_id}",
+    )
 
     # Remove orphaned account device when token was cleared (logout)
     if not coordinator.user_token or not coordinator.user_token.strip():

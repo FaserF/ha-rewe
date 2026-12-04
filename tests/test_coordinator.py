@@ -237,7 +237,7 @@ async def test_coordinator_cookie_persistence(hass: HomeAssistant) -> None:
         patch(
             "custom_components.rewe.coordinator.ReweAPIClient", return_value=mock_client
         ) as mock_client_class,
-        patch("homeassistant.helpers.storage.Store.async_save"),
+        patch("homeassistant.helpers.storage.Store.async_save") as mock_save,
         patch("asyncio.sleep"),
     ):
         await coordinator._async_update_data()
@@ -248,7 +248,9 @@ async def test_coordinator_cookie_persistence(hass: HomeAssistant) -> None:
             cookies={"old_session": "123"},
         )
 
-        assert entry.data.get("cookies") == {"old_session": "123", "new_session": "456"}
+        mock_save.assert_called_once()
+        saved_data = mock_save.call_args[0][0]
+        assert saved_data.get("cookies") == {"old_session": "123", "new_session": "456"}
 
 
 async def test_coordinator_is_data_valid(hass: HomeAssistant, freezer) -> None:
