@@ -15,6 +15,7 @@ Anti-ban strategies (ported from ha-kadermanager):
 from __future__ import annotations
 
 import asyncio
+import inspect
 import logging
 import os
 import random
@@ -55,6 +56,25 @@ from .const import (
 )
 
 _LOGGER = logging.getLogger(__name__)
+
+_SUPPORTS_ISSUE_CONFIG_ENTRY_ID = (
+    "config_entry_id" in inspect.signature(ir.async_create_issue).parameters
+)
+
+
+def _async_create_issue(
+    hass: HomeAssistant,
+    domain: str,
+    issue_id: str,
+    *,
+    config_entry_id: str | None = None,
+    **kwargs: Any,
+) -> None:
+    """Create a repair issue compatible with HA versions before and after 2026.12."""
+    if _SUPPORTS_ISSUE_CONFIG_ENTRY_ID and config_entry_id is not None:
+        kwargs["config_entry_id"] = config_entry_id
+    ir.async_create_issue(hass, domain, issue_id, **kwargs)
+
 
 # curl_cffi impersonation profiles to rotate for anti-fingerprinting
 _IMPERSONATE_PROFILES = [
@@ -375,11 +395,13 @@ class ReweDataUpdateCoordinator(DataUpdateCoordinator):
                     "REWE market %s: creating connection repair issue as no updates succeeded in 24 hours",
                     self.market_id,
                 )
-                ir.async_create_issue(
+                _async_create_issue(
                     self.hass,
                     DOMAIN,
                     ISSUE_ID_CONNECTION,
-                    config_entry_id=self.config_entry.entry_id if self.config_entry else None,
+                    config_entry_id=self.config_entry.entry_id
+                    if self.config_entry
+                    else None,
                     is_fixable=False,
                     severity=ir.IssueSeverity.WARNING,
                     translation_key="connection_error",
@@ -551,11 +573,13 @@ class ReweDataUpdateCoordinator(DataUpdateCoordinator):
 
                 @callback
                 def _create_issue() -> None:
-                    ir.async_create_issue(
+                    _async_create_issue(
                         self.hass,
                         DOMAIN,
                         ISSUE_ID_NO_CERTS,
-                        config_entry_id=self.config_entry.entry_id if self.config_entry else None,
+                        config_entry_id=self.config_entry.entry_id
+                        if self.config_entry
+                        else None,
                         is_fixable=False,
                         severity=ir.IssueSeverity.ERROR,
                         translation_key="missing_certificates",
