@@ -20,6 +20,7 @@
 | [🧑‍💻 Development](#-development) | [💖 Credits](#-credits--acknowledgements) | [📄 License](#-license) | |
 
 ### Why use this integration?
+
 Instead of scraping public HTML pages (which constantly break) or using generic web frames, this integration connects directly to the official REWE Mobile GraphQL endpoints. Using curl_cffi for client impersonation and secure mTLS certificates bundled with the integration, it fetches structured, high-fidelity offers data in real-time.
 
 ---
@@ -62,12 +63,17 @@ It groups all sensors under a single market device and implements advanced lock-
 
 > [!WARNING]
 > **eBons (receipts), Coupons, and Recipe of the Day are currently NOT supported / limited.**
+>
 > - **eBons & Coupons**: REWE's personal data endpoints (`/api/v1/ebons`, `/api/v1/coupons`) require a proprietary OAuth2 token issued exclusively by the official REWE iOS/Android app — the web session cookie (`rstp`) does **not** grant access to these endpoints.
 > - **Recipe of the Day**: REWE's mobile API endpoint for recipes (`/api/v3/recipe-hub`) is protected by strict Akamai bot protection / WAF rules (returning 403 Forbidden). The **Recipe of the Day** sensor is disabled by default and will show `Keine Kassenbons` / `Kein Rezept verfügbar`.
+
+<!-- -->
 
 > [!NOTE]
 > **Looking for PENNY (REWE Group)?**
 > PENNY operates on separate mobile API endpoints and has its own dedicated integration: **[FaserF/ha-penny](https://github.com/FaserF/ha-penny)** (also aggregated alongside REWE in **[FaserF/ha-grocery-deals](https://github.com/FaserF/ha-grocery-deals)**).
+
+<!-- -->
 
 > [!NOTE]
 > **Offers Preview** and **REWE Bonus Preview** show `0` items during the week (Sunday through Friday) and only populate starting on **Saturdays**, because REWE publishes next week's offers and bonus discounts only on Saturdays.
@@ -109,7 +115,6 @@ It groups all sensors under a single market device and implements advanced lock-
 | :--- | :--- | :--- |
 | **Home Assistant Green & Official Hardware** | Recommended hardware foundation for local Home Assistant integrations | [Official Device Page →](https://fabiseitz.de/go/ha-hardware) |
 | **Home Assistant Connect ZBT-1 (Zigbee / Thread)** | Local Zigbee2MQTT, ZHA & Matter-over-Thread wireless mesh | [Official Device Page →](https://fabiseitz.de/go/ha-zigbee) |
-
 
 <!-- ha-marketplace:exclude-start -->
 ## 📦 Installation
@@ -165,6 +170,7 @@ Without account credentials, the integration operates in public mode and fetches
 ### Option 1: Loyalty Card Barcode Only *(simplest — 10 seconds)*
 
 If you only want the **Checkout QR Code**:
+
 1. Open the official **REWE App** or check your physical **REWE Bonus Card**.
 2. Copy the **13-digit barcode number** (under the barcode on your physical card or in the app under *REWE Bonus*).
 3. In Home Assistant, go to **Settings > Devices & Services > REWE Discounts > Options**.
@@ -206,6 +212,7 @@ You can easily configure or update the integration at any time:
 The community has built dedicated cards to display REWE discounts beautifully in your dashboard.
 
 ### Custom Discounts Card
+
 A dedicated Lovelace card maintained by the community:
 
 [![Discounts Card](https://img.shields.io/badge/Lovelace-%20Discounts%20Card-brightgreen?style=for-the-badge&logo=home-assistant)](https://github.com/schblondie/discounts-card)
@@ -215,13 +222,17 @@ A dedicated Lovelace card maintained by the community:
 ## 🧑‍💻 Development
 
 ### Ruff Linter
+
 Ensure formatting and import order matches:
+
 ```bash
 ruff check . --fix
 ```
 
 ### Type Checking
+
 Ensure all files pass strict type checking:
+
 ```bash
 mypy .
 ```
