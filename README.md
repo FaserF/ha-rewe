@@ -2,10 +2,12 @@
   <h1>REWE Discounts (for Home Assistant) 🛒</h1>
   <p><strong>A secure, robust Home Assistant integration that fetches weekly offers, discounts, and REWE Bonus details for your local REWE market directly from the official REWE Mobile API.</strong></p>
 
+<!-- ha-marketplace:exclude-start -->
   [![Home Assistant Marketplace](https://img.shields.io/badge/Home_Assistant-Marketplace-41BDF5.svg?style=for-the-badge&logo=homeassistant&logoColor=white)](https://www.home-assistant.io)
   [![Downloads (Current release)](https://img.shields.io/github/downloads/FaserF/ha-rewe/latest/rewe.zip?label=Downloads%20(Current%20release)&style=for-the-badge)](https://github.com/FaserF/ha-rewe/releases)
   [![GitHub Release](https://img.shields.io/github/v/release/FaserF/ha-rewe?style=for-the-badge)](https://github.com/FaserF/ha-rewe/releases)
   [![License](https://img.shields.io/github/license/FaserF/ha-rewe?style=for-the-badge)](LICENSE)
+<!-- ha-marketplace:exclude-end -->
 </div>
 
 ---
