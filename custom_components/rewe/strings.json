@@ -53,6 +53,9 @@
       "privacy_required": "Please confirm the data processing notice to continue.",
       "cannot_connect": "Failed to connect. Please check host, network, or service availability.",
       "invalid_auth": "Invalid authentication credentials."
+    },
+    "progress": {
+      "connecting": "Connecting and validating configuration..."
     }
   },
   "options": {
