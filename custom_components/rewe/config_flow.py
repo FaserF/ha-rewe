@@ -24,6 +24,7 @@ from homeassistant.helpers.selector import (
 )
 
 from .api import ReweAPIClient
+from .config_flow_base import BaseConfigFlow, BaseOptionsFlow
 from .const import (
     CERT_RELATIVE_PATH,
     CONF_AUTO_ACTIVATE_COUPONS,
@@ -42,7 +43,7 @@ from .const import (
 _LOGGER = logging.getLogger(__name__)
 
 
-class ReweConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
+class ReweConfigFlow(BaseConfigFlow, domain=DOMAIN):
     """Handle a config flow for REWE Discounts."""
 
     VERSION = 2
@@ -69,7 +70,7 @@ class ReweConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             self._selected_entry_data[CONF_AUTO_ACTIVATE_COUPONS] = user_input.get(
                 CONF_AUTO_ACTIVATE_COUPONS, False
             )
-            return self.async_create_entry(
+            return await self.async_finish_with_privacy(
                 title=self._selected_title,
                 data=self._selected_entry_data,
             )
@@ -113,7 +114,7 @@ class ReweConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             name = self._discovery_data.get("name", "REWE Markt")
             street = self._discovery_data.get("street", "")
             title = f"REWE {name} ({street})" if street else f"REWE {name}"
-            return self.async_create_entry(title=title, data=self._discovery_data)
+            return await self.async_finish_with_privacy(title=title, data=self._discovery_data)
 
         return self.async_show_form(step_id="discovery_confirm")
 
@@ -177,7 +178,7 @@ class ReweConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 _LOGGER.debug(
                     "Creating config entry directly for market ID: %s", user_value
                 )
-                return self.async_create_entry(
+                return await self.async_finish_with_privacy(
                     title=f"REWE {user_value}",
                     data={CONF_MARKET_ID: user_value},
                 )
@@ -278,7 +279,7 @@ class ReweConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 selected_name,
                 market_id,
             )
-            return self.async_create_entry(
+            return await self.async_finish_with_privacy(
                 title=selected_name,
                 data=entry_data,
             )
@@ -312,7 +313,7 @@ class ReweConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         return ReweOptionsFlowHandler(config_entry)
 
 
-class ReweOptionsFlowHandler(config_entries.OptionsFlow):
+class ReweOptionsFlowHandler(BaseOptionsFlow):
     """Handle options flow for REWE Discounts."""
 
     def __init__(self, config_entry: config_entries.ConfigEntry) -> None:

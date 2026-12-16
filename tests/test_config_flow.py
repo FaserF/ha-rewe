@@ -31,6 +31,10 @@ async def test_flow_direct_id(hass: HomeAssistant) -> None:
             result["flow_id"],
             {"search_or_id": "440421"},
         )
+    if result.get("step_id") == "privacy":
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"], {"privacy_accepted": True}
+        )
     assert result["type"] == "create_entry"
     assert result["title"] == "REWE 440421"
     assert result["data"] == {CONF_MARKET_ID: "440421"}
@@ -80,6 +84,10 @@ async def test_flow_zip_search_and_select(hass: HomeAssistant) -> None:
         {CONF_MARKET_ID: "123456"},
     )
 
+    if result.get("step_id") == "privacy":
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"], {"privacy_accepted": True}
+        )
     assert result["type"] == "create_entry"
     assert "REWE Markt Garching" in result["title"]
     assert result["data"] == {

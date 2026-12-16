@@ -31,6 +31,13 @@
       "discovery_confirm": {
         "title": "REWE market found nearby",
         "description": "A REWE market was discovered near your Home Assistant location:\n\n**{name}**\n{street}, {city}\n\nWould you like to add it?"
+      },
+      "privacy": {
+        "title": "Data Processing & Privacy",
+        "description": "**{integration_name}** — Transparency Summary:\n\n- **Data processed:** {data_scope}\n- **Destination:** {destination}\n- **Update frequency:** {frequency}\n- **Local storage:** {storage}",
+        "data": {
+          "privacy_accepted": "I understand and accept this data processing"
+        }
       }
     },
     "abort": {
@@ -42,7 +49,10 @@
       "search_failed": "Failed to query the REWE market API. Please enter your ID manually.",
       "missing_certificates": "mTLS certificates are missing. Please enter your ID manually.",
       "no_markets_found": "No REWE markets found matching your query. Please try another search or enter ID manually.",
-      "unknown": "Unknown Error occurred."
+      "unknown": "Unknown Error occurred.",
+      "privacy_required": "Please confirm the data processing notice to continue.",
+      "cannot_connect": "Failed to connect. Please check host, network, or service availability.",
+      "invalid_auth": "Invalid authentication credentials."
     }
   },
   "options": {
