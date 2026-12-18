@@ -68,3 +68,4 @@ rewe.apk
 scratch/
 temp_certs/
 *.apk
+node_modules/
