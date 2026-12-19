@@ -593,6 +593,9 @@ class ReweDataUpdateCoordinator(DataUpdateCoordinator):
                 "certificate bundle, or see the README for manual extraction steps."
             )
 
+        # Clear any stale missing_certificates repair once both files are present
+        ir.async_delete_issue(self.hass, DOMAIN, ISSUE_ID_NO_CERTS)
+
     # ------------------------------------------------------------------
     # Data parsing
     # ------------------------------------------------------------------
