@@ -18,7 +18,7 @@
   "requirements": [
     "curl_cffi>=0.15.0",
     "qrcode>=7.4.2",
-    "faserf-ha-templates@https://github.com/FaserF/repo-template/releases/download/v2.4.0/faserf_ha_templates-2.4.0-py3-none-any.whl"
+    "faserf-ha-templates@https://github.com/FaserF/repo-template/releases/download/v2.5.0/faserf_ha_templates-2.4.0-py3-none-any.whl"
   ],
   "version": "2026.8.3-dev0",
   "dependencies": [
