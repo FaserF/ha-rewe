@@ -1,3 +1,7 @@
+> [!WARNING]
+> **DEPRECATED & CONSOLIDATED:** This integration has been merged into **[FaserF/ha-grocery-hub](https://github.com/FaserF/ha-grocery-hub)** (unified Grocery Hub & simulated digital *Blätterkatalog* for REWE, EDEKA/Netto, Lidl + Lidl Plus, ALDI Nord/Süd, Norma & PENNY).
+> Existing configuration entries are **automatically migrated and disabled** on startup by `grocery_hub`. Please install **Grocery Hub** instead.
+
 <!-- readme:header-start -->
 <!-- ha-marketplace:exclude-start -->
 <p align="center">
