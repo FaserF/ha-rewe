@@ -16,21 +16,29 @@ from __future__ import annotations
 
 import asyncio
 import inspect
+import io
 import logging
 import os
 import random
 import re
 import time
+import zipfile
 from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
 
+import aiohttp
 from homeassistant import config_entries
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers import storage
+from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from homeassistant.util import dt as dt_util
+
+REWE_LATEST_ZIP_URL = (
+    "https://github.com/FaserF/ha-rewe/releases/latest/download/rewe.zip"
+)
 
 from .api import ReweAPIClient
 from .const import (
@@ -348,6 +356,7 @@ class ReweDataUpdateCoordinator(DataUpdateCoordinator):
                     "REWE market %s: initiating API call via executor job",
                     self.market_id,
                 )
+                await self._async_ensure_certs()
                 async with asyncio.timeout(90):
                     existing_cookies = self._cookies
                     data, new_cookies = await self.hass.async_add_executor_job(
@@ -434,6 +443,61 @@ class ReweDataUpdateCoordinator(DataUpdateCoordinator):
     # ------------------------------------------------------------------
     # Synchronous fetch (runs in executor thread)
     # ------------------------------------------------------------------
+
+    async def _async_ensure_certs(self) -> None:
+        """Auto-download mTLS certs from the latest GitHub release zip if missing."""
+        if os.path.exists(self._cert_path) and os.path.exists(self._key_path):
+            return
+        _LOGGER.info(
+            "REWE market %s: local mTLS certs missing; attempting download from latest release",
+            self.market_id,
+        )
+        try:
+            session = async_get_clientsession(self.hass)
+            async with asyncio.timeout(20):
+                async with session.get(REWE_LATEST_ZIP_URL) as resp:
+                    if resp.status != 200:
+                        _LOGGER.warning(
+                            "REWE cert bootstrap download returned HTTP %s", resp.status
+                        )
+                        return
+                    payload = await resp.read()
+        except (aiohttp.ClientError, TimeoutError, OSError) as err:
+            _LOGGER.warning("REWE cert bootstrap download failed: %s", err)
+            return
+
+        def _extract(raw: bytes) -> bool:
+            target_dir = Path(self._cert_path).parent
+            target_dir.mkdir(parents=True, exist_ok=True)
+            extracted_cert = False
+            extracted_key = False
+            with zipfile.ZipFile(io.BytesIO(raw)) as zf:
+                names = set(zf.namelist())
+                if "certs/client.pem" in names:
+                    Path(self._cert_path).write_bytes(zf.read("certs/client.pem"))
+                    extracted_cert = True
+                for key_cand in ("certs/client.key", "certs/private.pem"):
+                    if key_cand in names:
+                        Path(self._key_path).write_bytes(zf.read(key_cand))
+                        extracted_key = True
+                        break
+            return extracted_cert and extracted_key
+
+        try:
+            ok = await self.hass.async_add_executor_job(_extract, payload)
+        except (zipfile.BadZipFile, OSError) as err:
+            _LOGGER.warning("REWE cert bootstrap extraction failed: %s", err)
+            return
+        if ok:
+            _LOGGER.info(
+                "REWE market %s: bootstrapped mTLS certs from latest release",
+                self.market_id,
+            )
+        else:
+            _LOGGER.warning(
+                "REWE market %s: latest release archive did not contain certs/client.pem & certs/client.key",
+                self.market_id,
+            )
 
     def _fetch_offers_sync(
         self, cookies: dict[str, str]

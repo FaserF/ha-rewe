@@ -76,7 +76,7 @@ permissions:
   packages: write
 jobs:
   release:
-    uses: FaserF/repo-template/.github/workflows/reusable-release.yml@v1
+    uses: FaserF/repo-template/.github/workflows/reusable-release.yml@v2
     with:
       tag_name: ${{ github.event_name == 'push' && github.ref_name || '' }}
       channel: ${{ github.event_name == 'workflow_dispatch' && inputs.channel || 'stable' }}
@@ -123,7 +123,7 @@ jobs:
           mkdir -p extracted_certs
           python .github/scripts/extract_rewe_certs.py rewe.apk extracted_certs
 
-          if [ ! -s extracted_certs/client.pem ] || [ ! -s extracted_certs/private.pem ]; then
+          if [ ! -s extracted_certs/client.pem ] || [ ! -s extracted_certs/client.key ]; then
             echo "::error::Extracted REWE certificates are missing or empty!"
             ls -la extracted_certs
             exit 1
@@ -133,7 +133,7 @@ jobs:
           gh release download "$TAG" --repo "$REPO" --pattern "rewe.zip" --dir release_work --clobber
           mkdir -p release_work/unpacked/certs
           unzip -q -o release_work/rewe.zip -d release_work/unpacked
-          cp -f extracted_certs/client.pem extracted_certs/private.pem release_work/unpacked/certs/
+          cp -f extracted_certs/client.pem extracted_certs/client.key release_work/unpacked/certs/
           if [ -f extracted_certs/ca.pem ]; then
             cp -f extracted_certs/ca.pem release_work/unpacked/certs/
           fi
@@ -141,6 +141,6 @@ jobs:
           (cd release_work/unpacked && zip -q -r ../rewe.zip .)
           # Verify certs are actually inside the uploaded archive
           unzip -l release_work/rewe.zip | grep -q "certs/client.pem"
-          unzip -l release_work/rewe.zip | grep -q "certs/private.pem"
+          unzip -l release_work/rewe.zip | grep -q "certs/client.key"
           gh release upload "$TAG" release_work/rewe.zip --repo "$REPO" --clobber
           echo "Successfully bundled REWE certs into $TAG/rewe.zip"

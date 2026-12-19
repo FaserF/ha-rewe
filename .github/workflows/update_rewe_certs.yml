@@ -38,8 +38,8 @@ jobs:
           mkdir -p temp_certs
           if python .github/scripts/extract_rewe_certs.py rewe.apk temp_certs; then
             echo "Certs extracted successfully."
-            if [ ! -s temp_certs/client.pem ] || [ ! -s temp_certs/private.pem ]; then
-              echo "::error::Extracted client.pem or private.pem is missing or empty!"
+            if [ ! -s temp_certs/client.pem ] || [ ! -s temp_certs/client.key ]; then
+              echo "::error::Extracted client.pem or client.key is missing or empty!"
               ls -la temp_certs
               exit 1
             fi
