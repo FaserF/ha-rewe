@@ -72,8 +72,8 @@ on:
 
 permissions:
   contents: write
-
   packages: write
+
 jobs:
   release:
     uses: FaserF/repo-template/.github/workflows/reusable-release.yml@v1
@@ -89,58 +89,3 @@ jobs:
       custom_message: ${{ github.event_name == 'workflow_dispatch' && inputs.custom_message || '' }}
       post_dev_bump: ${{ github.event_name == 'workflow_dispatch' && inputs.post_dev_bump || 'auto' }}
     secrets: inherit
-
-  bundle-certs:
-    name: Bundle REWE mTLS Certificates into Release
-    needs: [release]
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v7
-
-      - name: Set up Python
-        uses: actions/setup-python@v7
-        with:
-          python-version: "3.14"
-
-      - name: Install certificate extraction dependencies
-        run: pip install curl_cffi cryptography
-
-      - name: Fetch APK, extract certs, and inject into release rewe.zip
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          REPO: ${{ github.repository }}
-        run: |
-          set -euo pipefail
-          TAG="${{ github.event_name == 'push' && github.ref_name || '' }}"
-          if [ -z "$TAG" ]; then
-            TAG=$(gh release list --repo "$REPO" --limit 1 --json tagName --jq '.[0].tagName')
-          fi
-          echo "Target release tag: $TAG"
-
-          python .github/scripts/fetch_rewe_apk.py rewe.apk
-          mkdir -p extracted_certs
-          python .github/scripts/extract_rewe_certs.py rewe.apk extracted_certs
-
-          if [ ! -s extracted_certs/client.pem ] || [ ! -s extracted_certs/private.pem ]; then
-            echo "::error::Extracted REWE certificates are missing or empty!"
-            ls -la extracted_certs
-            exit 1
-          fi
-
-          mkdir -p release_work
-          gh release download "$TAG" --repo "$REPO" --pattern "rewe.zip" --dir release_work --clobber
-          mkdir -p release_work/unpacked/certs
-          unzip -q -o release_work/rewe.zip -d release_work/unpacked
-          cp -f extracted_certs/client.pem extracted_certs/private.pem release_work/unpacked/certs/
-          if [ -f extracted_certs/ca.pem ]; then
-            cp -f extracted_certs/ca.pem release_work/unpacked/certs/
-          fi
-
-          (cd release_work/unpacked && zip -q -r ../rewe.zip .)
-          # Verify certs are actually inside the uploaded archive
-          unzip -l release_work/rewe.zip | grep -q "certs/client.pem"
-          unzip -l release_work/rewe.zip | grep -q "certs/private.pem"
-          gh release upload "$TAG" release_work/rewe.zip --repo "$REPO" --clobber
-          echo "Successfully bundled REWE certs into $TAG/rewe.zip"
