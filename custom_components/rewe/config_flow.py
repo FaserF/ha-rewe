@@ -114,7 +114,9 @@ class ReweConfigFlow(BaseConfigFlow, domain=DOMAIN):
             name = self._discovery_data.get("name", "REWE Markt")
             street = self._discovery_data.get("street", "")
             title = f"REWE {name} ({street})" if street else f"REWE {name}"
-            return await self.async_finish_with_privacy(title=title, data=self._discovery_data)
+            return await self.async_finish_with_privacy(
+                title=title, data=self._discovery_data
+            )
 
         return self.async_show_form(step_id="discovery_confirm")
 
