@@ -1,4 +1,3 @@
-# Hermes Fleet Configuration
 type: ha-integration
 ha_integration:
   domain: rewe
@@ -24,3 +23,22 @@ permissions:
   - autofix
   - pause
   min_ha_version: 2026.11.0
+deprecated: false
+pages:
+  enabled: true
+sponsors:
+  enabled: true
+  github: FaserF
+  paypal: FaserF
+readme:
+  managed: true
+  owner: FaserF
+  repo_name: ha-rewe
+  title: REWE Discounts
+  tagline: Rewe Discounts Homeassistant Integration
+  docs_url: https://faserf.github.io/ha-rewe/
+  banner:
+    mode: capsule
+  quick_links: true
+  show_support: true
+  show_agent_commands: true

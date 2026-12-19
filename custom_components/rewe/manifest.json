@@ -11,7 +11,7 @@
   "connectivity": [
     "cloud"
   ],
-  "documentation": "https://github.com/FaserF/ha-rewe",
+  "documentation": "https://faserf.github.io/ha-rewe/",
   "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/FaserF/ha-rewe/issues",
   "quality_scale": "platinum",
