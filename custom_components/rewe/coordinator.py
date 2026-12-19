@@ -365,14 +365,9 @@ class ReweDataUpdateCoordinator(DataUpdateCoordinator):
             data["cookies"] = new_cookies
             await self.store.async_save(data)
 
-            # Clear any active repair issue
-            if self._issue_created:
-                _LOGGER.debug(
-                    "REWE market %s: clearing active connection repair issue",
-                    self.market_id,
-                )
-                ir.async_delete_issue(self.hass, DOMAIN, ISSUE_ID_CONNECTION)
-                self._issue_created = False
+            # Clear any active repair issue (always delete so issues persisted across restarts clear on recovery)
+            ir.async_delete_issue(self.hass, DOMAIN, ISSUE_ID_CONNECTION)
+            self._issue_created = False
 
             return data
 
