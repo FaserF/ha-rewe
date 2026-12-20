@@ -21,6 +21,7 @@ import logging
 import os
 import random
 import re
+import threading
 import time
 import zipfile
 from datetime import datetime, timedelta
@@ -70,6 +71,21 @@ _SUPPORTS_ISSUE_CONFIG_ENTRY_ID = (
 )
 
 
+def _dispatch_on_loop(hass: HomeAssistant, fn: Any) -> None:
+    """Invoke ``fn`` immediately on the event loop or schedule thread-safely."""
+    loop = getattr(hass, "loop", None)
+    loop_thread_id = getattr(loop, "_thread_id", None) if loop is not None else None
+    if loop is None or (
+        loop_thread_id is not None and threading.get_ident() == loop_thread_id
+    ):
+        fn()
+        return
+    if hasattr(loop, "call_soon_threadsafe"):
+        loop.call_soon_threadsafe(fn)
+    else:
+        hass.add_job(fn)
+
+
 def _async_create_issue(
     hass: HomeAssistant,
     domain: str,
@@ -78,10 +94,18 @@ def _async_create_issue(
     config_entry_id: str | None = None,
     **kwargs: Any,
 ) -> None:
-    """Create a repair issue compatible with HA versions before and after 2026.12."""
+    """Create a repair issue thread-safely, compatible with HA <2026.12 and 2026.12+."""
     if _SUPPORTS_ISSUE_CONFIG_ENTRY_ID and config_entry_id is not None:
         kwargs["config_entry_id"] = config_entry_id
-    ir.async_create_issue(hass, domain, issue_id, **kwargs)
+    _dispatch_on_loop(
+        hass,
+        lambda: ir.async_create_issue(hass, domain, issue_id, **kwargs),
+    )
+
+
+def _async_delete_issue(hass: HomeAssistant, domain: str, issue_id: str) -> None:
+    """Delete a repair issue thread-safely."""
+    _dispatch_on_loop(hass, lambda: ir.async_delete_issue(hass, domain, issue_id))
 
 
 # curl_cffi impersonation profiles to rotate for anti-fingerprinting
@@ -375,7 +399,7 @@ class ReweDataUpdateCoordinator(DataUpdateCoordinator):
             await self.store.async_save(data)
 
             # Clear any active repair issue (always delete so issues persisted across restarts clear on recovery)
-            ir.async_delete_issue(self.hass, DOMAIN, ISSUE_ID_CONNECTION)
+            _async_delete_issue(self.hass, DOMAIN, ISSUE_ID_CONNECTION)
             self._issue_created = False
 
             return data
@@ -658,7 +682,7 @@ class ReweDataUpdateCoordinator(DataUpdateCoordinator):
             )
 
         # Clear any stale missing_certificates repair once both files are present
-        ir.async_delete_issue(self.hass, DOMAIN, ISSUE_ID_NO_CERTS)
+        _async_delete_issue(self.hass, DOMAIN, ISSUE_ID_NO_CERTS)
 
     # ------------------------------------------------------------------
     # Data parsing
