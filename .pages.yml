@@ -1,3 +1,5 @@
+eco: ha
+branch: main
 type: ha-integration
 site:
   title: REWE Discounts

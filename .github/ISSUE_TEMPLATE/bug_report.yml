@@ -1,55 +1,83 @@
-name: Bug Report
-description: Report a bug with the REWE Discounts Home Assistant integration
-title: '[Bug]: '
-labels: ['bug', 'triage']
-assignees:
-  - FaserF
+name: 🐛 Bug Report
+description: Create a report to help improve this project.
+title: "[Bug]: "
+labels: ["bug"]
 body:
   - type: markdown
     attributes:
       value: |
-        ## Before submitting
-        - 🔍 Search [existing issues](https://github.com/FaserF/ha-rewe/issues) to avoid duplicates
-        - 📖 Check the README.md
+        Thanks for opening an issue! Automated triage and diagnostics are provided by [faserf-hermes-agent[bot]](https://github.com/apps/faserf-hermes-agent).
 
   - type: input
-    id: integration_version
+    id: version
     attributes:
-      label: Integration Version
-      description: Which version of ha-rewe are you running? (HACS or integration page)
-      placeholder: e.g. v2026.8.2
+      label: Version / Release
+      description: Which version of this repository/component are you using? (e.g. v1.2.0, latest commit)
+      placeholder: "e.g. 1.2.0"
     validations:
       required: true
 
   - type: input
-    id: ha_version
+    id: env_version
     attributes:
-      label: Home Assistant Version
-      placeholder: e.g. 2026.8.3
+      label: Environment Version (Home Assistant / Python / OS)
+      description: Applicable runtime environment details (e.g. Home Assistant 2026.11.2, Python 3.14, Ubuntu 24.04).
+      placeholder: "e.g. Home Assistant 2026.11.2"
     validations:
-      required: true
+      required: false
+
+  - type: checkboxes
+    id: pre_release
+    attributes:
+      label: Release Channel
+      options:
+        - label: I am using a Beta or Pre-release version
+          required: false
 
   - type: textarea
     id: description
     attributes:
-      label: Describe the Bug
-      description: A clear and concise description of what the bug is.
+      label: Describe the bug
+      description: A clear and concise description of what went wrong.
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to Reproduce
+      description: Steps to reproduce the behavior.
+      placeholder: |
+        1. Go to '...'
+        2. Click on '....'
+        3. Scroll down to '....'
+        4. See error
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected Behavior
+      description: What did you expect to happen instead?
     validations:
       required: true
 
   - type: textarea
     id: logs
     attributes:
-      label: Relevant Log Output
-      description: |
-        Enable debug logging and paste relevant log lines here.
-        Add to `configuration.yaml`:
-        ```yaml
-        logger:
-          default: warning
-          logs:
-            custom_components.rewe: debug
-        ```
+      label: Diagnostic Logs & Tracebacks
+      description: Paste relevant debug logs or stack traces here (enclosed in code blocks).
       render: shell
     validations:
-      required: true
+      required: false
+
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Checklist
+      options:
+        - label: I have checked existing issues and documentation for duplicates.
+          required: true
+        - label: I understand this project is maintained in free time by @FaserF with assistance from Hermes Fleet AI.
+          required: true
