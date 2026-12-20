@@ -86,12 +86,13 @@ class ReweDeliveryAvailableSensor(
         portfolio = self.coordinator.data.get("service_portfolio", {})
         delivery_market = portfolio.get("deliveryMarket") or {}
 
-        return {
+        raw = {
             CONF_MARKET_ID: self._market_id,
             "delivery_market_id": delivery_market.get("wwIdent"),
             "delivery_market_name": delivery_market.get("name"),
             ATTR_ATTRIBUTION: ATTRIBUTION,
         }
+        return {k: v for k, v in raw.items() if v is not None}
 
     @property
     def available(self) -> bool:

@@ -542,7 +542,7 @@ class ReweRecipeOfTheDaySensor(
         recipe_hub = self.coordinator.data.get("recipe_hub", {})
         recipe = recipe_hub.get("recipeOfTheDay", {})
 
-        return {
+        raw = {
             "recipe_id": recipe.get("id"),
             "detail_url": recipe.get("detailUrl"),
             "image_url": recipe.get("imageUrl"),
@@ -551,6 +551,7 @@ class ReweRecipeOfTheDaySensor(
             "difficulty_level": recipe.get("difficultyLevel"),
             ATTR_ATTRIBUTION: ATTRIBUTION,
         }
+        return {k: v for k, v in raw.items() if v is not None}
 
     @property
     def available(self) -> bool:
