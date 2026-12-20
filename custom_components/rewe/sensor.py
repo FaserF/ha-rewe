@@ -24,7 +24,7 @@ from .const import (
     DOMAIN,
 )
 from .coordinator import ReweDataUpdateCoordinator
-from .opening_hours import compute_live_opening_status
+from .opening_hours import OpeningHoursConfig, compute_live_opening_status
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -346,6 +346,24 @@ class ReweMarketStatusSensor(
             self._attr_unique_id,
         )
 
+    def _opening_hours_config(self) -> OpeningHoursConfig:
+        """Build configurable opening-hours options from config entry options."""
+        opts = self.coordinator.config_entry.options or {}
+        return OpeningHoursConfig(
+            open_label=str(opts.get("opening_status_open_label") or "Geöffnet"),
+            closed_label=str(opts.get("opening_status_closed_label") or "Geschlossen"),
+            until_format=str(
+                opts.get("opening_status_until_format") or "bis {time} Uhr"
+            ),
+            until_day_format=str(
+                opts.get("opening_status_until_day_format") or "bis {day} {time} Uhr"
+            ),
+            lookahead_days=int(opts.get("opening_status_lookahead_days") or 14),
+            fallback_when_unparseable=bool(
+                opts.get("opening_status_fallback_when_unparseable", True)
+            ),
+        )
+
     def _compute_opening_status(self) -> dict[str, str | None]:
         """Compute live opening status from openingInfo and current local time."""
         market_details = (self.coordinator.data or {}).get("market_details") or {}
@@ -353,6 +371,7 @@ class ReweMarketStatusSensor(
             market_details.get("openingInfo"),
             dt_util.now(),
             fallback_status=market_details.get("openingStatus"),
+            config=self._opening_hours_config(),
         )
 
     async def async_added_to_hass(self) -> None:

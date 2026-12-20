@@ -11,18 +11,18 @@
   "connectivity": [
     "cloud"
   ],
+  "dependencies": [
+    "http",
+    "panel_custom"
+  ],
   "documentation": "https://faserf.github.io/ha-rewe/",
   "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/FaserF/ha-rewe/issues",
   "quality_scale": "platinum",
   "requirements": [
     "curl_cffi>=0.15.0",
-    "qrcode>=7.4.2",
-    "faserf-ha-templates@https://github.com/FaserF/repo-template/releases/download/v2.4.0/faserf_ha_templates-2.4.0-py3-none-any.whl"
+    "faserf-ha-templates@https://github.com/FaserF/repo-template/releases/download/v2.8.0/faserf_ha_templates-2.8.0-py3-none-any.whl",
+    "qrcode>=7.4.2"
   ],
-  "version": "2026.8.3-dev0",
-  "dependencies": [
-    "http",
-    "panel_custom"
-  ]
+  "version": "2026.8.3-dev0"
 }
