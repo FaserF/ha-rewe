@@ -4,14 +4,17 @@ from __future__ import annotations
 
 import logging
 import re
+from datetime import datetime
 from typing import Any
 
 from homeassistant import config_entries
 from homeassistant.components.sensor import SensorEntity
 from homeassistant.const import ATTR_ATTRIBUTION
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.device_registry import DeviceInfo
+from homeassistant.helpers.event import async_track_time_change
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
+from homeassistant.util import dt as dt_util
 
 from .const import (
     ATTR_DISCOUNTS,
@@ -21,6 +24,7 @@ from .const import (
     DOMAIN,
 )
 from .coordinator import ReweDataUpdateCoordinator
+from .opening_hours import compute_live_opening_status
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -342,17 +346,38 @@ class ReweMarketStatusSensor(
             self._attr_unique_id,
         )
 
+    def _compute_opening_status(self) -> dict[str, str | None]:
+        """Compute live opening status from openingInfo and current local time."""
+        market_details = (self.coordinator.data or {}).get("market_details") or {}
+        return compute_live_opening_status(
+            market_details.get("openingInfo"),
+            dt_util.now(),
+            fallback_status=market_details.get("openingStatus"),
+        )
+
+    async def async_added_to_hass(self) -> None:
+        """Register periodic minute refresh so open/closed updates live."""
+        await super().async_added_to_hass()
+        self.async_on_remove(
+            async_track_time_change(self.hass, self._handle_time_tick, second=0)
+        )
+
+    @callback
+    def _handle_time_tick(self, _now: datetime) -> None:
+        """Refresh entity state at each minute boundary."""
+        self.async_write_ha_state()
+
     @property
     def native_value(self) -> str | None:
-        """Return the opening status text (e.g. Geöffnet / Geschlossen)."""
+        """Return the live opening status text (e.g. Geöffnet / Geschlossen)."""
         if not self.coordinator.data:
             return None
         market_details = self.coordinator.data.get("market_details")
         if not market_details:
             return None
-        opening_status = market_details.get("openingStatus", {})
-        open_state = opening_status.get("openState")
-        status_text = opening_status.get("statusText")
+        opening_status = self._compute_opening_status()
+        open_state = opening_status.get("open_state")
+        status_text = opening_status.get("status_text")
         if open_state == "OPEN":
             return status_text or "Geöffnet"
         if open_state == "CLOSED":
@@ -366,7 +391,7 @@ class ReweMarketStatusSensor(
             return {ATTR_ATTRIBUTION: ATTRIBUTION}
 
         market_details = self.coordinator.data.get("market_details") or {}
-        opening_status = market_details.get("openingStatus", {})
+        opening_status = self._compute_opening_status()
         category = market_details.get("category", {})
         service_flags = market_details.get("serviceFlags", {})
         location = market_details.get("location", {})
@@ -390,8 +415,8 @@ class ReweMarketStatusSensor(
             "city": market_details.get("city"),
             "latitude": location.get("latitude"),
             "longitude": location.get("longitude"),
-            "open_state": opening_status.get("openState"),
-            "info_text": opening_status.get("infoText"),
+            "open_state": opening_status.get("open_state"),
+            "info_text": opening_status.get("info_text"),
             "opening_hours": market_details.get("openingInfo", []),
             "market_type": category.get("marketTypeDisplayName"),
             "has_pickup": service_flags.get("hasPickup"),

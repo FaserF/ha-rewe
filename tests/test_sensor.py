@@ -210,6 +210,9 @@ async def test_sensor_unavailable_when_no_data(hass: HomeAssistant) -> None:
 
 async def test_market_status_sensor(hass: HomeAssistant) -> None:
     """Test market status sensor values and attributes."""
+    from datetime import datetime
+    from unittest.mock import patch
+
     entry = MockConfigEntry(domain=DOMAIN, data={CONF_MARKET_ID: "440421"}, options={})
     entry.add_to_hass(hass)
 
@@ -217,8 +220,15 @@ async def test_market_status_sensor(hass: HomeAssistant) -> None:
     hass.data[DOMAIN] = {entry.entry_id: coordinator}
 
     sensor = ReweMarketStatusSensor(coordinator)
-    assert sensor.native_value == "Geöffnet"
-    attrs = sensor.extra_state_attributes
+    # Wednesday 12:00 within Mo - Sa 07:00 - 20:00
+    with patch(
+        "custom_components.rewe.sensor.dt_util.now",
+        return_value=datetime(2026, 12, 16, 12, 0),
+    ):
+        assert sensor.native_value == "Geöffnet"
+        attrs = sensor.extra_state_attributes
+        assert attrs["open_state"] == "OPEN"
+        assert attrs["info_text"] == "bis 20:00 Uhr"
     assert attrs["company_name"] == "REWE Georg Wimmer oHG"
     assert attrs["phone"] == "08106-12345"
     assert attrs["street"] == "Georg-Wimmer-Ring 6"
@@ -226,10 +236,18 @@ async def test_market_status_sensor(hass: HomeAssistant) -> None:
     assert attrs["city"] == "Zorneding"
     assert attrs["latitude"] == 48.083
     assert attrs["longitude"] == 11.823
-    assert attrs["open_state"] == "OPEN"
-    assert attrs["info_text"] == "bis 20:00 Uhr"
     assert attrs["market_type"] == "REWE Markt"
     assert attrs["has_pickup"] is True
+
+    # Sunday 18:39 must override stale cached openingStatus="OPEN"
+    with patch(
+        "custom_components.rewe.sensor.dt_util.now",
+        return_value=datetime(2026, 12, 20, 18, 39),
+    ):
+        assert sensor.native_value == "Geschlossen"
+        sun_attrs = sensor.extra_state_attributes
+        assert sun_attrs["open_state"] == "CLOSED"
+        assert sun_attrs["info_text"] == "bis Mo. 07:00 Uhr"
 
 
 async def test_recalls_sensor(hass: HomeAssistant) -> None:
