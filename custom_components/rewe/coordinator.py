@@ -37,10 +37,6 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from homeassistant.util import dt as dt_util
 
-REWE_LATEST_ZIP_URL = (
-    "https://github.com/FaserF/ha-rewe/releases/latest/download/rewe.zip"
-)
-
 from .api import ReweAPIClient
 from .const import (
     ATTR_BASE_PRICE,
@@ -65,6 +61,9 @@ from .const import (
 )
 
 _LOGGER = logging.getLogger(__name__)
+REWE_LATEST_ZIP_URL = (
+    "https://github.com/FaserF/ha-rewe/releases/latest/download/rewe.zip"
+)
 
 _SUPPORTS_ISSUE_CONFIG_ENTRY_ID = (
     "config_entry_id" in inspect.signature(ir.async_create_issue).parameters
