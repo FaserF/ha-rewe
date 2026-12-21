@@ -716,7 +716,7 @@ G._$litElement$ = !0, G.finalized = !0, W.litElementHydrateSupport?.({ LitElemen
 // node_modules/@faserf/ha-ui/dist/ha-ui/tokens.css.js
 var Ee = [
 	{
-		id: "glass",
+		id: "dark",
 		label: "FaserF Glass"
 	},
 	{
@@ -724,16 +724,16 @@ var Ee = [
 		label: "OLED Dark"
 	},
 	{
-		id: "minimal",
+		id: "light",
 		label: "Minimal"
 	}
 ], De = "faserf_ui_theme";
 function Oe() {
 	try {
-		let e = globalThis.localStorage?.getItem(De);
-		if (e === "oled" || e === "minimal" || e === "glass") return e;
+		let e = globalThis.localStorage?.getItem(ke);
+		if (e === "oled" || e === "minimal" || e === "dark") return e;
 	} catch {}
-	return "glass";
+	return "dark";
 }
 function ke(e, t) {
 	try {
@@ -787,7 +787,7 @@ var Ae = s`
     --ha-ui-glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.1);
   }
 
-  :host([data-faserf-theme="minimal"]) {
+  :host([data-faserf-theme="light"]) {
     --ha-ui-glass-blur: blur(8px) saturate(110%);
     --ha-ui-glass-bg: var(--ha-card-background, var(--card-background-color, #181a1f));
     --ha-ui-glass-elevated: var(--ha-card-background, var(--card-background-color, #1e2128));
