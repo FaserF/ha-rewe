@@ -1,3 +1,9 @@
+> [!WARNING]
+> **Deprecated / Replaced by [Grocery Hub (`FaserF/ha-grocery-deals`)](https://github.com/FaserF/ha-grocery-deals)**
+>
+> All standalone supermarket integrations (`ha-aldi`, `ha-edeka`, `ha-lidl`, `ha-norma`, `ha-penny`, `ha-rewe`) are being consolidated into **[FaserF/ha-grocery-deals](https://github.com/FaserF/ha-grocery-deals)** (Grocery Hub).
+> Future bug fixes, API updates, and new features will be implemented **exclusively** in Grocery Hub. Please migrate to `FaserF/ha-grocery-deals` and open new issues or feature requests there.
+
 <!-- readme:header-start -->
 <!-- ha-marketplace:exclude-start -->
 <p align="center">
